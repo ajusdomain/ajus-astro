@@ -1,0 +1,271 @@
+:root {
+  --ink: #3a2a1a;
+  --accent: #8a2b12;
+  --paper: #fffaf0;
+  --line: #b99a6c;
+  --gold: #d4a017;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #f4ead8;
+  color: var(--ink);
+}
+
+header {
+  background: var(--accent);
+  color: #fff8ec;
+  padding: 1rem 1.5rem;
+}
+header h1 { margin: 0; font-size: 1.5rem; letter-spacing: .5px; }
+header .tagline {
+  margin: .3rem 0 0;
+  font-size: 1.15rem;
+  font-style: italic;
+  color: var(--gold);
+}
+header .sub { margin: .3rem 0 0; font-size: .85rem; opacity: .9; }
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+#input-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.25rem;
+  width: 320px;
+  flex-shrink: 0;
+}
+
+#right-col { flex: 1; min-width: 340px; display: flex; flex-direction: column; gap: 1.25rem; }
+#right-col > * { margin-top: 0; }
+
+.form-hint {
+  margin: 0 0 .9rem;
+  font-size: .92rem;
+  font-style: italic;
+  color: var(--accent);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: .7rem;
+}
+
+.field { margin-bottom: 1rem; }
+.field label { display: block; font-weight: bold; margin-bottom: .3rem; font-size: .92rem; }
+.field .hint, .field .opt { font-weight: normal; font-size: .78rem; color: #7a6748; }
+.field input, .field select {
+  width: 100%;
+  padding: .45rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: .95rem;
+}
+.time-row, .dob-row { display: flex; align-items: center; gap: .35rem; }
+.time-row input { width: 3.2rem; text-align: center; }
+.time-row select { flex: 1; }
+.dob-row input#dob-d { width: 3rem; text-align: center; }
+.dob-row input#dob-y { width: 4.5rem; text-align: center; }
+.dob-row select { flex: 1; }
+.place-row { display: flex; gap: .4rem; }
+.place-row input { flex: 1; }
+.place-row button {
+  padding: .45rem .8rem;
+  background: var(--gold);
+  border: 1px solid #a97e10;
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.field-row { display: flex; gap: .75rem; }
+.field-row .field { flex: 1; }
+.field-note {
+  margin: -.55rem 0 .9rem;
+  font-size: .78rem;
+  font-style: italic;
+  color: #7a6748;
+}
+
+#place-results { margin-top: .4rem; }
+#place-results .hit {
+  padding: .35rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  margin-bottom: .3rem;
+  cursor: pointer;
+  font-size: .85rem;
+  background: #fff;
+}
+#place-results .hit:hover { background: #f6ecd8; }
+.place-info { font-size: .8rem; color: #5d4a2e; margin-top: .4rem; line-height: 1.5; }
+
+#compute-btn {
+  width: 100%;
+  padding: .7rem;
+  font-size: 1.05rem;
+  font-family: inherit;
+  background: var(--accent);
+  color: #fff8ec;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#compute-btn:hover { filter: brightness(1.1); }
+
+.error { color: #a11; margin-top: .6rem; font-size: .88rem; }
+
+#output { flex: 1; min-width: 340px; }
+#output.hidden { display: none; }
+
+#birth-summary {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: .7rem 1rem;
+  margin-bottom: 1rem;
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+.charts { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+figure { margin: 0; }
+figcaption {
+  font-weight: bold;
+  margin-bottom: .4rem;
+  text-align: center;
+  font-size: 1rem;
+}
+
+svg.sichart { display: block; background: var(--paper); }
+
+#tables { margin-top: 1.25rem; }
+#tables table {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 760px;
+  background: var(--paper);
+  font-size: .88rem;
+}
+#tables th, #tables td {
+  border: 1px solid var(--line);
+  padding: .35rem .55rem;
+  text-align: left;
+}
+#tables th { background: #efe1c8; }
+#tables caption { text-align: left; font-weight: bold; padding: .4rem 0; }
+#tables td.retro { color: #a11; }
+
+.charts-title {
+  margin: 1.25rem 0 .5rem;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+
+/* ---------- Annual Income Estimator ---------- */
+#estimator {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+  max-width: 760px;
+}
+#estimator h2 { margin: 0 0 .3rem; font-size: 1.15rem; color: var(--accent); }
+.est-note { font-size: .82rem; color: #7a6748; margin: 0 0 .9rem; }
+#est-grid {
+  display: grid;
+  gap: 6px;
+  margin-top: 1rem;
+}
+#est-grid .cell {
+  border-radius: 5px;
+  padding: .55rem .2rem;
+  text-align: center;
+  color: #fff;
+  font-weight: bold;
+  cursor: default;
+}
+#est-grid .cell .yr { display: block; font-size: .95rem; }
+#est-grid .cell .sc { display: block; font-size: .72rem; opacity: .9; font-weight: normal; }
+#est-legend { margin-top: .8rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .78rem; }
+#est-legend.hidden { display: none; }
+#est-legend i {
+  display: inline-block; width: 12px; height: 12px;
+  border-radius: 2px; margin-right: .3rem; vertical-align: -2px;
+}
+.est-method { margin-top: .9rem; font-size: .82rem; color: #5d4a2e; }
+.est-method summary { cursor: pointer; font-weight: bold; }
+
+/* ---------- Intro card (right column) ---------- */
+#intro {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+#intro h3 { margin: 0 0 .5rem; color: var(--accent); font-size: 1.1rem; }
+#intro p { margin: .5rem 0; }
+#intro ul { margin: .5rem 0; padding-left: 1.2rem; }
+#intro li { margin-bottom: .35rem; }
+#intro .intro-note { font-size: .82rem; color: #7a6748; font-style: italic; }
+
+/* ---------- Interpretation card ---------- */
+#interpret {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+  font-size: .92rem;
+  line-height: 1.55;
+}
+#interpret h3 { margin: 0 0 .5rem; color: var(--accent); font-size: 1.1rem; }
+#interpret p { margin: 0; }
+
+/* ---------- Consultation card ---------- */
+#consult {
+  margin-top: 1.25rem;
+  max-width: 760px;
+  background: linear-gradient(160deg, #fffaf0, #f4e6c8);
+  border: 2px solid var(--gold);
+  border-radius: 10px;
+  padding: 1.1rem 1.4rem;
+  text-align: center;
+}
+#consult h3 { margin: 0; color: var(--accent); font-size: 1.1rem; }
+#consult .price { font-size: 1.15rem; margin: .4rem 0; }
+#consult p { margin: .4rem 0; font-size: .92rem; }
+.wa-btn {
+  display: inline-block;
+  margin: .5rem 0;
+  padding: .55rem 1.4rem;
+  background: #1faf54;
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.wa-btn:hover { filter: brightness(1.1); }
+#consult .nocall { font-size: .8rem; color: #7a6748; }
+
+footer {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1.5rem 2rem;
+  font-size: .8rem;
+  color: #7a6748;
+}
+footer a { color: var(--accent); }

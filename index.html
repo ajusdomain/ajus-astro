@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AJUS ASTRO — South Indian Astrological Consultation</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>AJUS ASTRO &mdash; Chart Your Year-to-Year Wealth Calendar</h1>
+  <p class="tagline">Prosperity has a calendar. Read yours.</p>
+  <p class="sub">South Indian Astrological Consultation &middot; Sidereal (Nirayana) &middot; D1 Rasi &middot; D9 Navamsa &middot; RTN</p>
+</header>
+
+<main>
+  <section id="input-panel">
+    <p class="form-hint">Enter your birth details to know your wealth calendar.</p>
+    <div class="field">
+      <label for="name">Name <span class="opt">(optional)</span></label>
+      <input id="name" type="text" placeholder="e.g. Pradeep">
+    </div>
+
+    <div class="field">
+      <label>Date of birth</label>
+      <div class="dob-row">
+        <input id="dob-d" type="text" inputmode="numeric" placeholder="dd" maxlength="2">
+        <select id="dob-m">
+          <option value="" selected>Month</option>
+          <option value="1">Jan</option><option value="2">Feb</option>
+          <option value="3">Mar</option><option value="4">Apr</option>
+          <option value="5">May</option><option value="6">Jun</option>
+          <option value="7">Jul</option><option value="8">Aug</option>
+          <option value="9">Sep</option><option value="10">Oct</option>
+          <option value="11">Nov</option><option value="12">Dec</option>
+        </select>
+        <input id="dob-y" type="text" inputmode="numeric" placeholder="yyyy" maxlength="4">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Time of birth</label>
+      <div class="time-row">
+        <input id="tob-h" type="text" inputmode="numeric" placeholder="hh" maxlength="2" size="2">
+        <span>:</span>
+        <input id="tob-m" type="text" inputmode="numeric" placeholder="mm" maxlength="2" size="2">
+        <select id="ampm">
+          <option value="am">AM</option>
+          <option value="pm">PM</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="place">Birth place</label>
+      <div class="place-row">
+        <input id="place" type="text" placeholder="e.g. Chennai, Tamil Nadu">
+        <button id="geocode-btn" type="button">Find</button>
+      </div>
+      <div id="place-results"></div>
+      <div id="place-info" class="place-info"></div>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="ayanamsa">Ayanamsa</label>
+        <select id="ayanamsa">
+          <option value="lahiri" selected>Lahiri (Chitrapaksha)</option>
+          <option value="raman">Raman</option>
+          <option value="kp">Krishnamurti (KP)</option>
+          <option value="none">Tropical (no ayanamsa)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="nodetype">Rahu / Ketu</label>
+        <select id="nodetype">
+          <option value="mean" selected>Mean node</option>
+          <option value="true">True node</option>
+        </select>
+      </div>
+    </div>
+    <p class="field-note">Leave these at the defaults if unsure — Lahiri ayanamsa and mean
+       nodes are the standard settings.</p>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="est-start">From year</label>
+        <input id="est-start" type="text" inputmode="numeric" maxlength="4">
+      </div>
+      <div class="field">
+        <label for="est-end">To year</label>
+        <input id="est-end" type="text" inputmode="numeric" maxlength="4">
+      </div>
+    </div>
+
+    <button id="compute-btn" type="button">Show My Wealth Calendar</button>
+    <div id="error" class="error"></div>
+  </section>
+
+  <div id="right-col">
+
+    <section id="output" class="hidden">
+    <div id="birth-summary"></div>
+
+    <section id="estimator">
+      <h2>Your Wealth Calendar</h2>
+      <p class="est-note">The Astrological Financial Inflow Index (1.0–10.0) marks each
+        year's financial climate — the dasha + RTN + gochara model shows when the universe
+        is favourable to you, so you can plan effort, investment and risk accordingly.
+        Guidance only, not a financial guarantee.</p>
+      <div id="est-grid"></div>
+      <div id="est-legend" class="hidden">
+        <span><i style="background:#D32F2F"></i>1.00–2.80 nadir</span>
+        <span><i style="background:#F57C00"></i>2.80–4.60 low</span>
+        <span><i style="background:#FBC02D"></i>4.60–6.40 baseline</span>
+        <span><i style="background:#7CB342"></i>6.40–8.20 high</span>
+        <span><i style="background:#2E7D32"></i>8.20–10.00 peak</span>
+      </div>
+      <details class="est-method">
+        <summary>How the index is computed</summary>
+        <p><code>Score = w·MD + w·AD + 0.20·RTN + 0.15·Transit + Chidra</code><br>
+           default weights MD 0.35 / AD 0.30 — overridden to MD 0.15 / AD 0.50 when
+           bhukti precedence applies.</p>
+        <ul>
+          <li><b>MD / AD lord score</b>: functional benefics and 5th/9th lords score 8–9;
+            yogakaraka 9; dusthana lords ~3–4; 2nd &amp; 11th lords get monetary weight;
+            adjusted by exaltation/own/friendly/enemy/debilitation sign and natal house.
+            Mutual 1/5, 1/9, 3/11 relations between MD and AD lords add a bonus;
+            6/8 (shashtashtaka) or 2/12 relations penalise.</li>
+          <li><b>Bhukti precedence (dynamic weighting)</b>: if the MD lord is a functional
+            malefic or in an enemy sign while the AD lord is a premier wealth significator
+            (strong 2nd/11th lord, or own/exalted in the RTN 2nd house), the AD lord becomes
+            the primary income driver — weights shift to AD 0.50 / MD 0.15.</li>
+          <li><b>Dual lordship</b>: a planet ruling both an auspicious house and a dusthana
+            is read through its dusthana nature (−1.5) in years with Ashtama Shani or
+            Sade Sati active.</li>
+          <li><b>RTN — Rashi Tulya Navamsa (20%)</b>: navamsa signs mapped onto the D1 lagna;
+            MD/AD lord own/exalted in RTN 2nd house → +2.5; RTN 6th/8th → −1.5.</li>
+          <li><b>Gochara (15%)</b>: Saturn in 11th from lagna +1; Kantaka (4th from Moon),
+            Ashtama (8th), Sade Sati (12/1/2) penalise −1.0 to −1.8; Jupiter in
+            kendra/trikona or exalted up to +1. Quarterly-sampled and averaged.</li>
+          <li><b>Dasha Chidra</b>: the terminal 12.5% of a Mahadasha applies −1.75.
+            Scores sit on an absolute 1.0–10.0 scale — no min–max stretching; a 9/5-lord +
+            2/11-lord dasha pair triggers the Lakshmi-yoga peak (≥ 9.25).</li>
+        </ul>
+      </details>
+    </section>
+
+    <h2 class="charts-title">Birth Charts (D1 · D9 · RTN)</h2>
+    <div class="charts">
+      <figure>
+        <figcaption>D1 &mdash; Rasi (Birth Chart)</figcaption>
+        <div id="chart-d1"></div>
+      </figure>
+      <figure>
+        <figcaption>D9 &mdash; Navamsa</figcaption>
+        <div id="chart-d9"></div>
+      </figure>
+      <figure>
+        <figcaption>RTN &mdash; Rashi Tulya Navamsa</figcaption>
+        <div id="chart-rtn"></div>
+      </figure>
+    </div>
+    <div id="tables"></div>
+    </section>
+
+    <aside id="intro">
+      <h3>What this tool does</h3>
+      <p>Enter your birth details and a year range. AJUS ASTRO computes your Vedic
+         birth chart &mdash; D1 Rasi, D9 Navamsa and Rashi Tulya Navamsa (RTN) &mdash;
+         entirely in your browser with ephemeris-grade accuracy, then scores every
+         year on the <b>Astrological Financial Inflow Index</b> (1.0&ndash;10.0).</p>
+      <ul>
+        <li><b>Vimshottari Mahadasha &amp; Antardasha</b> &mdash; the planets actually
+            running each period of your life, weighted by their wealth significance.</li>
+        <li><b>RTN strength</b> &mdash; how your navamsa placements sit against your
+            birth lagna, incl. 2nd-house (wealth) occupation.</li>
+        <li><b>Dhana / Lakshmi yogas, Saturn &amp; Jupiter gochara, and Dasha Chidra</b>
+            &mdash; the classical boosts and drags applied per year.</li>
+      </ul>
+      <p>Each year's cell is coloured from deep red (lean periods) to deep green
+         (peak inflow) &mdash; so you can time career moves, investments and big
+         commitments to the years when the universe is favourable to you.</p>
+      <p class="intro-note">A guidance model rooted in Parashari principles &mdash;
+         not a financial guarantee.</p>
+    </aside>
+
+    <aside id="interpret">
+      <h3>Interpreting the Results: Relative Friction vs. Absolute Wealth</h3>
+      <p class="handwritten">This calibrated financial inflow chart measures an
+         individual's personal effort-to-reward ratio rather than absolute earnings
+         or a universal dollar amount. A deep red period does not mean earning zero
+         or facing ruin; instead, it indicates a phase of high friction where intense
+         effort yields modest results, whereas a deep green period represents effortless
+         alignment where minimal labor produces maximum financial output. Because these
+         planetary metrics are entirely self-referential to a person's unique baseline
+         and life circumstances, they cannot be compared across different
+         individuals&mdash;a laborer in a &ldquo;deep green&rdquo; phase simply
+         experiences peak abundance relative to their own capacity, without implying
+         their income surpasses that of a professional in a &ldquo;red&rdquo; phase.</p>
+    </aside>
+
+    <aside id="consult">
+      <h3>Astrological Consultation</h3>
+      <p class="price">1 question — <b>₹50/-</b></p>
+      <p>Submit your astrological question / doubt over WhatsApp.<br>
+         <b>Pay only if satisfied</b> with the response.</p>
+      <a class="wa-btn" href="https://wa.me/918056550176" target="_blank" rel="noopener">
+        WhatsApp +91 80565 50176</a>
+      <p class="nocall">Please do not call directly — WhatsApp message only.</p>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <p><b>AJUS ASTRO</b> — South Indian Astrological Consultation.<br>
+     Positions computed in-browser with <a href="https://github.com/cosinekitty/astronomy">Astronomy Engine</a>;
+     verified against Swiss Ephemeris. For best accuracy verify birth time to the minute.</p>
+</footer>
+
+<script src="vendor/astronomy.browser.min.js"></script>
+<script src="vendor/tz.js"></script>
+<script src="astro-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
