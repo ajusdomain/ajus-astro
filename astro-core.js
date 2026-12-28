@@ -152,6 +152,17 @@
     return (start + pada) % 12;
   }
 
+  // D10 Dasamsa: 10 padas of 3° per sign — same movable/fixed/dual counting
+  // rule as navamsa (mode 0 → self, 1 → 9th, 2 → 5th).
+  function dasamsaSign(siderealLon) {
+    const lon = norm360(siderealLon);
+    const s = Math.floor(lon / 30);
+    const pada = Math.min(9, Math.floor((lon - s * 30) / 3));
+    const mode = s % 3;
+    const start = mode === 0 ? s : mode === 1 ? (s + 8) % 12 : (s + 4) % 12;
+    return (start + pada) % 12;
+  }
+
   function nakshatraOf(siderealLon) {
     const idx = Math.floor(norm360(siderealLon) / (360 / 27));
     const within = norm360(siderealLon) - idx * (360 / 27);
@@ -445,6 +456,232 @@
     };
   }
 
+  /* ================= Career profile & calendar =================
+     Four differentiation levels, all read from the natal chart (D1 + D10):
+       L1 field        — engineering / medical / astrology / business / creative
+       L2 specialization — within the leading field (e.g. civil vs software)
+       L3 sector       — government vs private
+       L4 geography    — India vs abroad (weakest signal; tendency only)
+     careerIndex(chart, year) adds Vimshottari dasha activation + transits
+     to score each year's career climate. */
+
+  // Relative graha weights per broad field. Each graha's contribution is
+  // scaled by careerGrahaStrength() (dignity in D1/D10 + house placement).
+  const CAREER_FIELDS = [
+    { key: 'engineering', label: 'Engineering',
+      grahas: { Ma: 1.0, Sa: 0.9, Me: 0.55 } },
+    { key: 'medical', label: 'Medical / Healthcare',
+      grahas: { Ju: 1.0, Su: 0.5, Me: 0.5, Ma: 0.4, Ve: 0.3, Mo: 0.3 } },
+    { key: 'astrology', label: 'Astrology / Occult',
+      grahas: { Ke: 0.9, Me: 0.5, Mo: 0.5, Ju: 0.3, Sa: 0.3 } },
+    { key: 'business', label: 'Business / Finance',
+      grahas: { Ve: 1.0, Me: 0.6, Ju: 0.4, Ra: 0.5 } },
+    { key: 'creative', label: 'Creative / Arts',
+      grahas: { Ve: 1.0, Mo: 0.8, Ra: 0.3 } }
+  ];
+
+  // Level-2 specialization options per field, keyed by significator graha.
+  const CAREER_SPECIALS = {
+    engineering: [
+      { key: 'Me', label: 'Electrical / Software / IT' },
+      { key: 'Ma', label: 'Mechanical / Civil' },
+      { key: 'Sa', label: 'Heavy / Infrastructure' }
+    ],
+    medical: [
+      { key: 'Ma', label: 'Surgery' },
+      { key: 'Me', label: 'Diagnostics / Pharmacy / Research' },
+      { key: 'Ve', label: 'Dermatology / Cosmetic' },
+      { key: 'Mo', label: 'Mental Health / Paediatrics' },
+      { key: 'Su', label: 'Physician / Administration' },
+      { key: 'Ju', label: 'Physician-Scientist / Academia' },
+      { key: 'Ra', label: 'MedTech / Alternative Medicine' }
+    ],
+    astrology: [
+      { key: 'Me', label: 'Technical / Research Astrology' },
+      { key: 'Mo', label: 'Predictive / Intuitive' },
+      { key: 'Ju', label: 'Teaching / Dharma' },
+      { key: 'Sa', label: 'Vastu / Traditional Systems' },
+      { key: 'Ke', label: 'Core Esoteric Practice' }
+    ],
+    business: [
+      { key: 'Ve', label: 'Finance / Luxury / Trade' },
+      { key: 'Me', label: 'Commerce / Analytics' },
+      { key: 'Ju', label: 'Management / Consulting' },
+      { key: 'Ra', label: 'Startups / Foreign Business' }
+    ],
+    creative: [
+      { key: 'Ve', label: 'Visual / Design' },
+      { key: 'Mo', label: 'Writing / Media' },
+      { key: 'Me', label: 'Technical / Digital Content' }
+    ]
+  };
+
+  // Strength of a graha as a career significator (0–~10 scale).
+  // Combines dignity in D1 and D10 (navamsa-weighted less — dasamsa is the
+  // career chart), occupation of the 10th/6th houses, and 10th-lordship.
+  // Nodes are evaluated through their sign dispositor (no own/exalted signs).
+  function careerGrahaStrength(key, natal, byKey) {
+    const p = byKey[key];
+    if (!p) return 0;
+    const isNode = (key === 'Ra' || key === 'Ke');
+    const digKey = isNode ? SIGN_RULER[p.sign] : key;
+    let s = DIG_PTS[fullDignity(digKey, p.sign)];
+    if (!isNode) s += 0.8 * DIG_PTS[fullDignity(key, p.dasamsa)];
+    // D10 placements counted from D1 lagna and from D10 lagna
+    const hD1 = houseOf(p.dasamsa, natal.lagna);
+    if (hD1 === 10) s += 1.5; else if (hD1 === 1 || hD1 === 5 || hD1 === 9) s += 0.75;
+    else if (hD1 === 6) s += 0.5;
+    if (houseOf(p.dasamsa, natal.dasamsaLagna) === 10) s += 1.0;
+    // D1 10th/6th occupancy
+    const h1 = houseOf(p.sign, natal.lagna);
+    if (h1 === 10) s += 1.5; else if (h1 === 6) s += 0.5;
+    // rules the 10th from lagna
+    if (housesRuledBy(key, natal.lagna).includes(10)) s += 1.0;
+    return s;
+  }
+
+  // D10 analogue of rtnScore: dasha lords' dasamsa strength for career timing.
+  function d10Score(lords, natal, byKey) {
+    let s = 5;
+    for (const key of lords) {
+      const p = byKey[key];
+      const h = houseOf(p.dasamsa, natal.dasamsaLagna);
+      const dig = fullDignity(key, p.dasamsa);
+      if (h === 10 && (dig === 'own' || dig === 'exalted')) s += 2.5;
+      else if (h === 10) s += 0.75;
+      if (h === 6 || h === 8) s -= 1.5;
+    }
+    return clamp(s, 0, 10);
+  }
+
+  function buildNatal(chart) {
+    const natal = { lagna: chart.lagnaSign, dasamsaLagna: chart.dasamsaLagna };
+    const byKey = {};
+    chart.planets.forEach(p => { byKey[p.key] = p; });
+    natal.moonSign = byKey.Mo.sign;
+    natal.moonSid = byKey.Mo.sidLon;
+    return { natal, byKey };
+  }
+
+  // Natal career DNA — all four levels from the birth chart alone.
+  // fieldKey optionally overrides the L1 field used for L2 specialization
+  // (user selection); defaults to the highest-scoring predicted field.
+  function careerProfile(chart, fieldKey) {
+    const { natal, byKey } = buildNatal(chart);
+    const strength = {};
+    ['Su','Mo','Ma','Me','Ju','Ve','Sa','Ra','Ke'].forEach(k => {
+      strength[k] = careerGrahaStrength(k, natal, byKey);
+    });
+
+    // Level 1 — broad field (raw scores min-max normalized to 0–10:
+    // highest-scoring field = 10, lowest = 0)
+    const raw = CAREER_FIELDS.map(f => {
+      let s = 0;
+      for (const k in f.grahas) s += f.grahas[k] * strength[k];
+      return { key: f.key, label: f.label, raw: s };
+    });
+    const rMin = Math.min(...raw.map(f => f.raw));
+    const rMax = Math.max(...raw.map(f => f.raw));
+    const rSpan = rMax - rMin;
+    const fields = raw.map(f => ({
+      key: f.key, label: f.label, raw: f.raw,
+      score: rSpan > 0 ? 10 * (f.raw - rMin) / rSpan : 5
+    })).sort((a, b) => b.score - a.score);
+
+    const selKey = (fieldKey && CAREER_FIELDS.some(f => f.key === fieldKey))
+      ? fieldKey : fields[0].key;
+    const selField = CAREER_FIELDS.find(f => f.key === selKey);
+
+    // Level 2 — specialization within the selected field
+    const specAll = (CAREER_SPECIALS[selKey] || [])
+      .map(sp => ({ key: sp.key, label: sp.label, score: clamp(strength[sp.key], 0, 10) }))
+      .sort((a, b) => b.score - a.score);
+    const specialization = {
+      field: selKey, fieldLabel: selField.label,
+      primary: specAll[0] || null, secondary: specAll[1] || null, all: specAll
+    };
+
+    // Level 3 — sector: Sun+Saturn (institutional) vs Venus+Rahu+Jupiter+Mercury (commercial)
+    const gov = clamp(0.6 * strength.Su + 0.7 * strength.Sa + 0.3 * strength.Mo, 0, 10);
+    const priv = clamp(0.5 * strength.Ve + 0.6 * strength.Ra + 0.4 * strength.Ju + 0.3 * strength.Me, 0, 10);
+    const sector = Math.abs(gov - priv) < 0.75 ? 'mixed'
+      : gov > priv ? 'government' : 'private';
+
+    // Level 4 — geography (weakest signal; tendency only)
+    const lagnaLord = SIGN_RULER[natal.lagna];
+    const twelfthLord = SIGN_RULER[(natal.lagna + 11) % 12];
+    let abroad = 0.8 * strength.Ra
+      + 0.5 * DIG_PTS[fullDignity(twelfthLord, byKey[twelfthLord].sign)];
+    chart.planets.forEach(p => {
+      if (p.key !== 'La' && houseOf(p.sign, natal.lagna) === 12) abroad += 0.6;
+    });
+    const india = 0.8 * strength.Mo + 0.7 * (strength[lagnaLord] || 0);
+    const geo = {
+      lean: abroad > india + 1 ? 'abroad' : india > abroad + 1 ? 'india' : 'balanced',
+      abroad: clamp(abroad, 0, 10), india: clamp(india, 0, 10), confidence: 'low'
+    };
+
+    return { fields, specialization, sector, sectorScores: { government: gov, private: priv }, geo };
+  }
+
+  // Per-year career climate: dasha activation + D10 + transits.
+  // Returns { score (1–10), components, track, dasha }.
+  function careerIndex(chart, year, fieldKey) {
+    const cacheKey = fieldKey || '';
+    chart._careerProfiles = chart._careerProfiles || {};
+    const prof = chart._careerProfiles[cacheKey]
+      || (chart._careerProfiles[cacheKey] = careerProfile(chart, fieldKey));
+    const { natal, byKey } = buildNatal(chart);
+    const midJd = jdFromDate(new Date(Date.UTC(year, 6, 1, 6)));
+    const d = vimshottari(natal.moonSid, chart.jd, midJd);
+
+    const mdS = careerGrahaStrength(d.maha, natal, byKey);
+    const adS = careerGrahaStrength(d.antar, natal, byKey);
+    const lords = clamp(0.65 * mdS + 0.35 * adS, 0, 10);
+
+    // L1 activation: running lords matching the selected field's grahas
+    const fieldDef = CAREER_FIELDS.find(f => f.key === prof.specialization.field);
+    const act = ((fieldDef.grahas[d.maha] ? 1 : 0) + (fieldDef.grahas[d.antar] ? 0.5 : 0)) / 1.5;
+    const actScore = act * 10;
+
+    // L2 activation: running lords matching the primary specialization's graha
+    const spKey = prof.specialization.primary && prof.specialization.primary.key;
+    const spAct = ((d.maha === spKey ? 1 : 0) + (d.antar === spKey ? 0.5 : 0)) / 1.5 * 10;
+
+    const d10 = d10Score([d.maha, d.antar], natal, byKey);
+    const tr = transitScore(year, natal, chart.ayanamsaKey);
+
+    // L3 sector alignment of the running dasha
+    const sectorGrahas = prof.sector === 'government'
+      ? { Su: 1, Sa: 1, Mo: 0.5 }
+      : prof.sector === 'private'
+        ? { Ve: 1, Ra: 0.8, Ju: 0.6, Me: 0.4 }
+        : { Su: 0.5, Sa: 0.5, Ve: 0.5, Ra: 0.5, Ju: 0.5, Me: 0.5 };
+    const secAct = ((sectorGrahas[d.maha] ? 1 : 0) + (sectorGrahas[d.antar] ? 0.5 : 0)) / 1.5 * 10;
+
+    const chidra = d.mahaFrac > 0.875 ? -1.5 : 0;
+
+    const score = clamp(
+      0.28 * lords + 0.20 * actScore + 0.15 * spAct + 0.17 * d10
+      + 0.12 * tr.value + 0.08 * secAct + chidra, 1, 10);
+
+    const track = {
+      field: prof.specialization.fieldLabel,
+      specialization: prof.specialization.primary ? prof.specialization.primary.label : null,
+      sector: prof.sector,
+      geo: prof.geo.lean,
+      fieldActivation: Math.round(actScore),
+      specializationActivation: Math.round(spAct)
+    };
+
+    return {
+      score,
+      components: { lords, actScore, spAct, d10, transit: tr.value, secAct, chidra },
+      weights: { lords: 0.28, act: 0.20, spec: 0.15, d10: 0.17, transit: 0.12, sector: 0.08 },
+      dasha: d, track, profile: prof
+    };
+  }
+
   /* ---------------- Top level ---------------- */
   // date = JS Date in UTC instant; lat/lon geographic; ayanamsaKey; nodeType 'mean'|'true'
   function computeChart(date, lat, lonEast, ayanamsaKey, nodeType) {
@@ -482,7 +719,8 @@
         degInSign: sidLon - sign * 30,
         retro,
         nakshatra: nakshatraOf(sidLon),
-        navamsa: navamsaSign(sidLon)
+        navamsa: navamsaSign(sidLon),
+        dasamsa: dasamsaSign(sidLon)
       };
     });
 
@@ -490,6 +728,7 @@
       jd, ayanamsa: ayan, ayanamsaKey,
       lagnaSign: Math.floor(toSid(ascT) / 30),
       navamsaLagna: navamsaSign(toSid(ascT)),
+      dasamsaLagna: dasamsaSign(toSid(ascT)),
       planets,
       signNames: SIGN_NAMES, signAbbr: SIGN_ABBR
     };
@@ -505,6 +744,8 @@
     siderealLon, vimshottari, dignity, fullDignity, housesRuledBy, houseOf,
     lordScore, rtnScore, yogaScore, transitScore, inflowIndex,
     isWeakMDLord, isPremierWealth, isDualLord,
+    dasamsaSign, careerGrahaStrength, d10Score, careerProfile, careerIndex,
+    CAREER_FIELDS, CAREER_SPECIALS,
     DASHA_LORDS, DASHA_YEARS, SIGN_RULER, BENEFICS, NATURAL_FRIENDS, YOGAKARAKA,
     SIGN_NAMES, SIGN_ABBR, NAKSHATRAS, BODIES
   };

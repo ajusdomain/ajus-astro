@@ -210,6 +210,7 @@ function compute() {
   $('tables').innerHTML = renderTable(chart);
   $('output').classList.remove('hidden');
   runEstimator(y0, y1);
+  runCareerEstimator(y0, y1);
 }
 
 /* ---------------- Wiring ---------------- */
@@ -264,3 +265,72 @@ function runEstimator(y0, y1) {
 const nowY = new Date().getFullYear();
 $('est-start').value = nowY;
 $('est-end').value = nowY + 14;
+
+/* ---------------- Career Calendar ---------------- */
+function renderCareerProfile(prof) {
+  const el = $('career-profile');
+  // L1: raw field scores (sorted desc) + user-selectable field override
+  const scoreTxt = prof.fields
+    .map(f => `${escapeXml(f.label)} ${f.score.toFixed(1)}`)
+    .join(' &middot; ');
+  const opts = prof.fields.map(f =>
+    `<option value="${f.key}"${f.key === prof.specialization.field ? ' selected' : ''}>${escapeXml(f.label)}</option>`
+  ).join('');
+  const sp = prof.specialization;
+  const specTxt = sp.primary
+    ? `${escapeXml(sp.primary.label)}${sp.secondary ? ' (alt: ' + escapeXml(sp.secondary.label) + ')' : ''}`
+    : '—';
+  const geoTxt = prof.geo.lean === 'balanced' ? 'Balanced' :
+    prof.geo.lean === 'abroad' ? 'Abroad tendency' : 'India-leaning';
+  el.innerHTML =
+    `<div class="career-lvl"><span class="lvl">L1 Field</span> ${scoreTxt}</div>` +
+    `<div class="career-lvl"><span class="lvl">Your field</span> ` +
+      `<select id="career-field" class="field-select">${opts}</select>` +
+      ` <span class="dim">(auto-predicted; change to explore another track)</span></div>` +
+    `<div class="career-lvl"><span class="lvl">L2 Specialization</span> ${specTxt} <span class="dim">in ${escapeXml(sp.fieldLabel)}</span></div>` +
+    `<div class="career-lvl"><span class="lvl">L3 Sector</span> ${escapeXml(prof.sector)} ` +
+      `<span class="dim">(govt ${prof.sectorScores.government.toFixed(1)} / private ${prof.sectorScores.private.toFixed(1)})</span></div>` +
+    `<div class="career-lvl"><span class="lvl">L4 Geography</span> ${geoTxt} ` +
+      `<span class="dim">(low confidence)</span></div>`;
+  el.classList.remove('hidden');
+  $('career-field').addEventListener('change', e => {
+    state.careerField = e.target.value;
+    runCareerEstimator(state.estY0, state.estY1);
+  });
+}
+
+function runCareerEstimator(y0, y1) {
+  if (!state.chart) return;
+  state.estY0 = y0; state.estY1 = y1;
+  const fieldKey = state.careerField || undefined;
+  const prof = AstroCore.careerProfile(state.chart, fieldKey);
+  const n = y1 - y0 + 1;
+  const cols = Math.ceil(Math.sqrt(n));
+  const grid = $('career-grid');
+  grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  grid.innerHTML = '';
+
+  renderCareerProfile(prof);
+
+  for (let y = y0; y <= y1; y++) {
+    const r = AstroCore.careerIndex(state.chart, y, fieldKey);
+    const band = Math.min(4, Math.floor((r.score - 1) / 1.8));
+    const c = r.components, t = r.track;
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    cell.style.background = BAND_COLORS[band];
+    cell.style.color = BAND_TEXT[band];
+    cell.title =
+      `${y}: career index ${r.score.toFixed(1)}/10\n` +
+      `Track: ${t.field}${t.specialization ? ' → ' + t.specialization : ''} · ${t.sector} · ${t.geo}\n` +
+      `Dasha ${r.dasha.maha}–${r.dasha.antar} ` +
+      `(MD ${jdToYr(r.dasha.mahaStartJd)}–${jdToYr(r.dasha.mahaEndJd)})\n` +
+      `Lords ${c.lords.toFixed(1)} · FieldAct ${c.actScore.toFixed(0)} · ` +
+      `SpecAct ${c.spAct.toFixed(0)} · D10 ${c.d10.toFixed(1)} · ` +
+      `Transit ${c.transit.toFixed(1)} · Sector ${c.secAct.toFixed(0)}` +
+      (c.chidra ? ` · Chidra ${c.chidra}` : '');
+    cell.innerHTML = `<span class="yr">${y}</span><span class="sc">${r.score.toFixed(1)}</span>`;
+    grid.appendChild(cell);
+  }
+  $('career-legend').classList.remove('hidden');
+}

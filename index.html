@@ -146,6 +146,43 @@
       </details>
     </section>
 
+    <section id="career">
+      <h2>Your Career Calendar</h2>
+      <p class="est-note">The Career Index (1.0–10.0) scores each year's career climate —
+        which professional track your running Vimshottari dasha activates, timed with
+        D10 (dasamsa) strength and Saturn/Jupiter transits. Guidance only.</p>
+      <div id="career-profile" class="hidden"></div>
+      <div id="career-grid"></div>
+      <div id="career-legend" class="hidden">
+        <span><i style="background:#D32F2F"></i>1.00–2.80 difficult</span>
+        <span><i style="background:#F57C00"></i>2.80–4.60 slow</span>
+        <span><i style="background:#FBC02D"></i>4.60–6.40 steady</span>
+        <span><i style="background:#7CB342"></i>6.40–8.20 favourable</span>
+        <span><i style="background:#2E7D32"></i>8.20–10.00 peak</span>
+      </div>
+      <details class="est-method">
+        <summary>How the career index is computed</summary>
+        <p><code>Score = 0.28·DashaLords + 0.20·FieldAct + 0.15·SpecAct
+           + 0.17·D10 + 0.12·Transit + 0.08·Sector + Chidra</code></p>
+        <ul>
+          <li><b>Natal profile (4 levels)</b>: L1 field from significator grahas
+            (Engineering: Mars/Saturn/Mercury · Medical: Jupiter/Sun · Astrology:
+            Ketu · Business: Venus · Creative: Venus/Moon); L2 specialization
+            within the leading field from D10 strength; L3 sector from
+            Sun+Saturn (government) vs Venus+Rahu+Jupiter (private); L4 geography
+            from 12th-house/Rahu (abroad) vs Moon/lagna-lord (India) — tendency only.</li>
+          <li><b>Dasha lords</b>: career strength of the running MD/AD lords,
+            same dignity + 10th-house logic as the wealth model.</li>
+          <li><b>Activation</b>: bonus when MD/AD lords match the natal field's
+            significator grahas (L1) or the primary specialization's graha (L2).</li>
+          <li><b>D10</b>: dasamsa placements of the dasha lords — own/exalted in
+            the D10 10th house scores high; 6th/8th penalised.</li>
+          <li><b>Sector &amp; Chidra</b>: dasha alignment with the natal sector;
+            terminal 12.5% of a Mahadasha applies −1.5.</li>
+        </ul>
+      </details>
+    </section>
+
     <h2 class="charts-title">Birth Charts (D1 · D9 · RTN)</h2>
     <div class="charts">
       <figure>

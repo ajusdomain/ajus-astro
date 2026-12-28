@@ -207,6 +207,61 @@ svg.sichart { display: block; background: var(--paper); }
 .est-method { margin-top: .9rem; font-size: .82rem; color: #5d4a2e; }
 .est-method summary { cursor: pointer; font-weight: bold; }
 
+/* ---------- Career section ---------- */
+#career {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  margin-top: 1.25rem;
+  max-width: 760px;
+}
+#career h2 { margin: 0 0 .3rem; font-size: 1.15rem; color: var(--accent); }
+#career-profile { margin: .6rem 0 .9rem; }
+.career-lvl {
+  font-size: .88rem;
+  padding: .35rem 0;
+  border-bottom: 1px dashed var(--line);
+  line-height: 1.5;
+}
+.career-lvl:last-child { border-bottom: none; }
+.career-lvl .lvl {
+  display: inline-block;
+  min-width: 8.5rem;
+  font-weight: bold;
+  color: var(--accent);
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .4px;
+}
+.career-lvl .dim { color: #7a6748; font-size: .82rem; }
+.field-select {
+  padding: .3rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: #fff;
+  font-family: inherit;
+  font-size: .9rem;
+  color: var(--ink);
+}
+#career-grid { display: grid; gap: 6px; margin-top: .4rem; }
+#career-grid .cell {
+  border-radius: 5px;
+  padding: .55rem .2rem;
+  text-align: center;
+  color: #fff;
+  font-weight: bold;
+  cursor: default;
+}
+#career-grid .cell .yr { display: block; font-size: .95rem; }
+#career-grid .cell .sc { display: block; font-size: .72rem; opacity: .9; font-weight: normal; }
+#career-legend { margin-top: .8rem; display: flex; gap: 1rem; flex-wrap: wrap; font-size: .78rem; }
+#career-legend.hidden { display: none; }
+#career-legend i {
+  display: inline-block; width: 12px; height: 12px;
+  border-radius: 2px; margin-right: .3rem; vertical-align: -2px;
+}
+
 /* ---------- Intro card (right column) ---------- */
 #intro {
   background: var(--paper);
