@@ -468,16 +468,20 @@
   // Relative graha weights per broad field. Each graha's contribution is
   // scaled by careerGrahaStrength() (dignity in D1/D10 + house placement).
   const CAREER_FIELDS = [
-    { key: 'engineering', label: 'Engineering',
+    { key: 'engineering', label: 'Engineering / Tech',
       grahas: { Ma: 1.0, Sa: 0.9, Me: 0.55 } },
     { key: 'medical', label: 'Medical / Healthcare',
       grahas: { Ju: 1.0, Su: 0.5, Me: 0.5, Ma: 0.4, Ve: 0.3, Mo: 0.3 } },
-    { key: 'astrology', label: 'Astrology / Occult',
-      grahas: { Ke: 0.9, Me: 0.5, Mo: 0.5, Ju: 0.3, Sa: 0.3 } },
     { key: 'business', label: 'Business / Finance',
       grahas: { Ve: 1.0, Me: 0.6, Ju: 0.4, Ra: 0.5 } },
-    { key: 'creative', label: 'Creative / Arts',
-      grahas: { Ve: 1.0, Mo: 0.8, Ra: 0.3 } }
+    { key: 'law', label: 'Law / Administration',
+      grahas: { Sa: 1.0, Su: 0.8, Me: 0.6, Ma: 0.3 } },
+    { key: 'creative', label: 'Creative / Media',
+      grahas: { Ve: 1.0, Mo: 0.8, Ra: 0.3 } },
+    { key: 'research', label: 'Research / Science',
+      grahas: { Ju: 1.0, Me: 0.7, Sa: 0.5, Mo: 0.4 } },
+    { key: 'publicservice', label: 'Public Service / Defence',
+      grahas: { Ma: 0.9, Sa: 0.9, Su: 0.7, Mo: 0.5 } }
   ];
 
   // Level-2 specialization options per field, keyed by significator graha.
@@ -496,12 +500,23 @@
       { key: 'Ju', label: 'Physician-Scientist / Academia' },
       { key: 'Ra', label: 'MedTech / Alternative Medicine' }
     ],
-    astrology: [
-      { key: 'Me', label: 'Technical / Research Astrology' },
-      { key: 'Mo', label: 'Predictive / Intuitive' },
-      { key: 'Ju', label: 'Teaching / Dharma' },
-      { key: 'Sa', label: 'Vastu / Traditional Systems' },
-      { key: 'Ke', label: 'Core Esoteric Practice' }
+    law: [
+      { key: 'Su', label: 'Judiciary / Constitutional' },
+      { key: 'Sa', label: 'Civil Services / Administration' },
+      { key: 'Me', label: 'Corporate / Contracts' },
+      { key: 'Ma', label: 'Criminal / Litigation' }
+    ],
+    research: [
+      { key: 'Ju', label: 'Academic / Sciences' },
+      { key: 'Me', label: 'Data / Analysis' },
+      { key: 'Sa', label: 'Engineering Research' },
+      { key: 'Mo', label: 'Social Sciences / Humanities' }
+    ],
+    publicservice: [
+      { key: 'Ma', label: 'Defence / Police' },
+      { key: 'Sa', label: 'Civil Services / Government' },
+      { key: 'Su', label: 'Administrative Services' },
+      { key: 'Mo', label: 'Public / Social Services' }
     ],
     business: [
       { key: 'Ve', label: 'Finance / Luxury / Trade' },
